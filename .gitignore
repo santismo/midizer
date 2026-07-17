@@ -1,5 +1,6 @@
 # CMake and generated JUCE build products
 /build/
+/build-midizer/
 
 # macOS Finder metadata
 .DS_Store

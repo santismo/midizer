@@ -19,7 +19,7 @@ void styleLabel(juce::Label& label, float size, juce::Colour colour, int style)
 }
 }
 
-void MidiCapLookAndFeel::drawButtonBackground(juce::Graphics& g,
+void MidizerLookAndFeel::drawButtonBackground(juce::Graphics& g,
                                               juce::Button& button,
                                               const juce::Colour&,
                                               bool highlighted,
@@ -53,7 +53,7 @@ void MidiCapLookAndFeel::drawButtonBackground(juce::Graphics& g,
     }
 }
 
-void MidiCapLookAndFeel::drawButtonText(juce::Graphics& g,
+void MidizerLookAndFeel::drawButtonText(juce::Graphics& g,
                                         juce::TextButton& button,
                                         bool,
                                         bool down)
@@ -64,13 +64,13 @@ void MidiCapLookAndFeel::drawButtonText(juce::Graphics& g,
                      juce::Justification::centred, 1);
 }
 
-void MidiCapDragButton::mouseDown(const juce::MouseEvent& event)
+void MidizerDragButton::mouseDown(const juce::MouseEvent& event)
 {
     dragStarted = false;
     juce::TextButton::mouseDown(event);
 }
 
-void MidiCapDragButton::mouseDrag(const juce::MouseEvent& event)
+void MidizerDragButton::mouseDrag(const juce::MouseEvent& event)
 {
     if (! dragStarted && event.getDistanceFromDragStart() > 4)
     {
@@ -82,7 +82,7 @@ void MidiCapDragButton::mouseDrag(const juce::MouseEvent& event)
     juce::TextButton::mouseDrag(event);
 }
 
-void MidiCapDragButton::mouseUp(const juce::MouseEvent& event)
+void MidizerDragButton::mouseUp(const juce::MouseEvent& event)
 {
     const auto wasDragging = dragStarted;
     dragStarted = false;
@@ -92,7 +92,7 @@ void MidiCapDragButton::mouseUp(const juce::MouseEvent& event)
         repaint();
 }
 
-MidiCapAudioProcessorEditor::MidiCapAudioProcessorEditor(MidiCapAudioProcessor& owner)
+MidizerAudioProcessorEditor::MidizerAudioProcessorEditor(MidizerAudioProcessor& owner)
     : juce::AudioProcessorEditor(&owner), processorRef(owner)
 {
     setResizable(false, false);
@@ -101,7 +101,7 @@ MidiCapAudioProcessorEditor::MidiCapAudioProcessorEditor(MidiCapAudioProcessor& 
     setLookAndFeel(&lookAndFeel);
 
     addAndMakeVisible(titleLabel);
-    titleLabel.setText("MIDICAP 1.0.4", juce::dontSendNotification);
+    titleLabel.setText("MIDIZER 1.1.0", juce::dontSendNotification);
     styleLabel(titleLabel, 11.0f, white, juce::Font::bold);
 
     addAndMakeVisible(stateLabel);
@@ -118,7 +118,7 @@ MidiCapAudioProcessorEditor::MidiCapAudioProcessorEditor(MidiCapAudioProcessor& 
     addAndMakeVisible(armButton);
     addAndMakeVisible(clearButton);
     addAndMakeVisible(dragButton);
-    armButton.setTooltip("Arm MidiCap. Capture starts at the next Logic transport start and stops when playback stops.");
+    armButton.setTooltip("Arm Midizer. Capture starts at the next Logic transport start and stops when playback stops.");
     clearButton.setTooltip("Clear the completed take.");
     dragButton.setTooltip("Drag the captured Standard MIDI File into Logic. Leading silence starts at the capture's containing bar.");
 
@@ -144,12 +144,12 @@ MidiCapAudioProcessorEditor::MidiCapAudioProcessorEditor(MidiCapAudioProcessor& 
     startTimerHz(15);
 }
 
-MidiCapAudioProcessorEditor::~MidiCapAudioProcessorEditor()
+MidizerAudioProcessorEditor::~MidizerAudioProcessorEditor()
 {
     setLookAndFeel(nullptr);
 }
 
-void MidiCapAudioProcessorEditor::paint(juce::Graphics& g)
+void MidizerAudioProcessorEditor::paint(juce::Graphics& g)
 {
     g.fillAll(background);
     const auto shell = getLocalBounds().reduced(5);
@@ -202,7 +202,7 @@ void MidiCapAudioProcessorEditor::paint(juce::Graphics& g)
     }
 }
 
-void MidiCapAudioProcessorEditor::resized()
+void MidizerAudioProcessorEditor::resized()
 {
     titleLabel.setBounds(20, 9, 190, 21);
     stateLabel.setBounds(36, 43, 365, 20);
@@ -214,12 +214,12 @@ void MidiCapAudioProcessorEditor::resized()
     dragButton.setBounds(262, 111, 160, 45);
 }
 
-void MidiCapAudioProcessorEditor::timerCallback()
+void MidizerAudioProcessorEditor::timerCallback()
 {
     refreshControls();
 }
 
-void MidiCapAudioProcessorEditor::refreshControls()
+void MidizerAudioProcessorEditor::refreshControls()
 {
     const auto state = processorRef.getCaptureState();
     const auto eventCount = processorRef.getCapturedEventCount();
@@ -269,7 +269,7 @@ void MidiCapAudioProcessorEditor::refreshControls()
     repaint();
 }
 
-void MidiCapAudioProcessorEditor::beginMidiDrag()
+void MidizerAudioProcessorEditor::beginMidiDrag()
 {
     if (processorRef.getCaptureState() != CaptureState::ready)
         return;

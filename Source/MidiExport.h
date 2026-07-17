@@ -17,7 +17,7 @@ constexpr int ticksPerQuarterNote = 30720;
 constexpr double captureTimingCompensationSamples = 250.0;
 
 juce::MidiFile createFile(const MidiCaptureTake& take,
-                          juce::String trackName = "MidiCap Capture");
+                          juce::String trackName = "Midizer Capture");
 bool writeFile(const MidiCaptureTake& take, const juce::File& destination, juce::String& error);
 juce::String suggestedFileName(const MidiCaptureTake& take);
 }

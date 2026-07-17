@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(MidiCap VERSION 1.0.4 LANGUAGES C CXX OBJC OBJCXX)
+project(Midizer VERSION 1.1.0 LANGUAGES C CXX OBJC OBJCXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -13,16 +13,16 @@ endif()
 
 add_subdirectory("${JUCE_DIR}" "${CMAKE_BINARY_DIR}/JUCE")
 
-juce_add_plugin(MidiCap
+juce_add_plugin(Midizer
     COMPANY_NAME "Santismo"
     COMPANY_WEBSITE "https://santismo.com"
-    BUNDLE_ID "com.santismo.midicap"
+    BUNDLE_ID "com.santismo.midizer"
     PLUGIN_MANUFACTURER_CODE StTr
-    PLUGIN_CODE MdCp
+    PLUGIN_CODE MdZr
     FORMATS AU
-    PRODUCT_NAME "MidiCap"
+    PRODUCT_NAME "Midizer"
     DESCRIPTION "Transport-aware MIDI capture for Logic Pro"
-    VERSION "1.0.4"
+    VERSION "1.1.0"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT TRUE
@@ -32,7 +32,7 @@ juce_add_plugin(MidiCap
     AU_SANDBOX_SAFE TRUE
     COPY_PLUGIN_AFTER_BUILD FALSE)
 
-target_sources(MidiCap PRIVATE
+target_sources(Midizer PRIVATE
     Source/CaptureEngine.cpp
     Source/CaptureEngine.h
     Source/MidiExport.cpp
@@ -42,46 +42,47 @@ target_sources(MidiCap PRIVATE
     Source/PluginEditor.cpp
     Source/PluginEditor.h)
 
-target_compile_definitions(MidiCap PUBLIC
+target_compile_definitions(Midizer PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_MODAL_LOOPS_PERMITTED=1)
 
-target_link_libraries(MidiCap PRIVATE
+target_link_libraries(Midizer PRIVATE
     juce::juce_audio_utils
     juce::juce_recommended_config_flags
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags)
 
-juce_generate_juce_header(MidiCap)
+juce_generate_juce_header(Midizer)
 
 if(APPLE)
     set(USER_COMPONENT_DIR "$ENV{HOME}/Library/Audio/Plug-Ins/Components")
-    add_custom_command(TARGET MidiCap_AU POST_BUILD
-        COMMAND /usr/bin/codesign --force --deep --sign - "$<TARGET_BUNDLE_DIR:MidiCap_AU>"
+    add_custom_command(TARGET Midizer_AU POST_BUILD
+        COMMAND /usr/bin/codesign --force --deep --sign - "$<TARGET_BUNDLE_DIR:Midizer_AU>"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${USER_COMPONENT_DIR}"
         COMMAND "${CMAKE_COMMAND}" -E remove_directory "${USER_COMPONENT_DIR}/MidiCap.component"
+        COMMAND "${CMAKE_COMMAND}" -E remove_directory "${USER_COMPONENT_DIR}/Midizer.component"
         COMMAND "${CMAKE_COMMAND}" -E copy_directory
-                "$<TARGET_BUNDLE_DIR:MidiCap_AU>"
-                "${USER_COMPONENT_DIR}/MidiCap.component"
-        COMMENT "Ad-hoc signing and installing MidiCap.component")
+                "$<TARGET_BUNDLE_DIR:Midizer_AU>"
+                "${USER_COMPONENT_DIR}/Midizer.component"
+        COMMENT "Ad-hoc signing and installing Midizer.component")
 endif()
 
-option(MIDICAP_BUILD_TESTS "Build MidiCap timing/export tests" ON)
-if(MIDICAP_BUILD_TESTS)
+option(MIDIZER_BUILD_TESTS "Build Midizer timing/export tests" ON)
+if(MIDIZER_BUILD_TESTS)
     enable_testing()
-    add_executable(MidiCapTests
+    add_executable(MidizerTests
         Tests/CaptureEngineTests.cpp
         Source/CaptureEngine.cpp
         Source/MidiExport.cpp)
-    target_include_directories(MidiCapTests PRIVATE Source)
-    target_compile_definitions(MidiCapTests PRIVATE
+    target_include_directories(MidizerTests PRIVATE Source)
+    target_compile_definitions(MidizerTests PRIVATE
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0)
-    target_link_libraries(MidiCapTests PRIVATE
+    target_link_libraries(MidizerTests PRIVATE
         juce::juce_audio_basics
         juce::juce_core
         juce::juce_events
         juce::juce_recommended_config_flags)
-    add_test(NAME MidiCapTests COMMAND MidiCapTests)
+    add_test(NAME MidizerTests COMMAND MidizerTests)
 endif()

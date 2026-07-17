@@ -39,7 +39,7 @@ double logicDragImportCompensationSamples(const MidiCaptureTake& take, double pp
     constexpr double measuredInterceptSamples = 328.5844647623114;
     constexpr double measuredSamplesPerBpm = 0.01931312660773235;
 
-    // These values are fitted from raw 30,720-PPQ MidiCap files captured in
+    // These values are fitted from raw 30,720-PPQ Midizer files captured in
     // Logic at 44.1 kHz. They compensate Logic's drag-import path itself:
     // 329.3 samples at 38 BPM, 330.3 at 88 BPM, and 331.8 at 165 BPM.
     if (std::abs(take.hostSampleRate - calibratedSampleRate) > 1.0)

@@ -4,19 +4,19 @@
 
 #include <cmath>
 
-MidiCapAudioProcessor::MidiCapAudioProcessor()
+MidizerAudioProcessor::MidizerAudioProcessor()
     : juce::AudioProcessor(BusesProperties())
 {
     setLatencySamples(0);
 }
 
-void MidiCapAudioProcessor::prepareToPlay(double sampleRate, int)
+void MidizerAudioProcessor::prepareToPlay(double sampleRate, int)
 {
     hostSampleRate.store(sampleRate > 0.0 ? sampleRate : 44100.0);
     setLatencySamples(0);
 }
 
-CaptureTransport MidiCapAudioProcessor::readTransport() const
+CaptureTransport MidizerAudioProcessor::readTransport() const
 {
     CaptureTransport result;
     if (auto* playHead = getPlayHead())
@@ -43,29 +43,29 @@ CaptureTransport MidiCapAudioProcessor::readTransport() const
 }
 
 template <typename SampleType>
-void MidiCapAudioProcessor::process(juce::AudioBuffer<SampleType>& buffer, juce::MidiBuffer& midi)
+void MidizerAudioProcessor::process(juce::AudioBuffer<SampleType>& buffer, juce::MidiBuffer& midi)
 {
     buffer.clear();
     capture.processBlock(midi, readTransport(), hostSampleRate.load(), buffer.getNumSamples());
-    // MidiCap is intentionally transparent: the incoming MIDI buffer is never altered.
+    // Midizer is intentionally transparent: the incoming MIDI buffer is never altered.
 }
 
-void MidiCapAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
+void MidizerAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     process(buffer, midi);
 }
 
-void MidiCapAudioProcessor::processBlock(juce::AudioBuffer<double>& buffer, juce::MidiBuffer& midi)
+void MidizerAudioProcessor::processBlock(juce::AudioBuffer<double>& buffer, juce::MidiBuffer& midi)
 {
     process(buffer, midi);
 }
 
-juce::AudioProcessorEditor* MidiCapAudioProcessor::createEditor()
+juce::AudioProcessorEditor* MidizerAudioProcessor::createEditor()
 {
-    return new MidiCapAudioProcessorEditor(*this);
+    return new MidizerAudioProcessorEditor(*this);
 }
 
-juce::File MidiCapAudioProcessor::createTemporaryMidiFile(juce::String& error) const
+juce::File MidizerAudioProcessor::createTemporaryMidiFile(juce::String& error) const
 {
     const auto take = capture.snapshot();
     if (! take.valid)
@@ -75,7 +75,7 @@ juce::File MidiCapAudioProcessor::createTemporaryMidiFile(juce::String& error) c
     }
 
     auto folder = juce::File::getSpecialLocation(juce::File::tempDirectory)
-                    .getChildFile("MidiCap Captures");
+                    .getChildFile("Midizer Captures");
     auto destination = folder.getNonexistentChildFile(MidiExport::suggestedFileName(take)
                                                         .upToLastOccurrenceOf(".mid", false, false),
                                                       ".mid", false);
@@ -86,5 +86,5 @@ juce::File MidiCapAudioProcessor::createTemporaryMidiFile(juce::String& error) c
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new MidiCapAudioProcessor();
+    return new MidizerAudioProcessor();
 }

@@ -73,7 +73,7 @@ void testTransportAwareCaptureAndExport()
     expect(closeTo(take.events.front().ppq, 5.75), "sample offset should convert to PPQ at host tempo");
     expect(closeTo(take.hostSampleRate, 48000.0), "host sample rate should be recorded as metadata");
 
-    const auto file = MidiExport::createFile(take, "MidiCap (^_^) - Bar 2");
+    const auto file = MidiExport::createFile(take, "Midizer (^_^) - Bar 2");
     expect(file.getTimeFormat() == MidiExport::ticksPerQuarterNote, "SMF should use high-resolution PPQ");
     expect(file.getNumTracks() == 1, "SMF should contain one track");
 
@@ -104,7 +104,7 @@ void testTransportAwareCaptureAndExport()
             foundSignature = foundSignature || message.isTimeSignatureMetaEvent();
             foundRegionName = foundRegionName
                               || (message.isTrackNameEvent()
-                                  && message.getTextFromTextMetaEvent() == "MidiCap (^_^) - Bar 2");
+                                  && message.getTextFromTextMetaEvent() == "Midizer (^_^) - Bar 2");
             if (message.isTempoMetaEvent() || message.isTimeSignatureMetaEvent())
                 expect(closeTo(message.getTimeStamp(), 0.0), "initial tempo map should begin at exported bar origin");
         }
@@ -456,7 +456,7 @@ void testKaomojiExportNamesAreSafe()
         expect(! name.containsAnyOf("/:\\"), "kaomoji export should remain safe as a macOS filename");
         expect(! name.containsIgnoreCase("LOL") && ! name.containsIgnoreCase("FART"),
                "kaomoji export should not fall back to English reaction words");
-        expect(! name.containsIgnoreCase("MidiCap") && ! name.containsIgnoreCase("Bar"),
+        expect(! name.containsIgnoreCase("Midizer") && ! name.containsIgnoreCase("Bar"),
                "imported Logic region name should contain only its face");
         for (const auto character : name)
             expect(static_cast<juce::uint32>(character) < 128,
@@ -482,10 +482,10 @@ int main()
 
     if (failures == 0)
     {
-        std::cout << "MidiCap timing/export tests passed\n";
+        std::cout << "Midizer timing/export tests passed\n";
         return EXIT_SUCCESS;
     }
 
-    std::cerr << failures << " MidiCap test(s) failed\n";
+    std::cerr << failures << " Midizer test(s) failed\n";
     return EXIT_FAILURE;
 }

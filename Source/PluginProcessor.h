@@ -4,11 +4,11 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
-class MidiCapAudioProcessor final : public juce::AudioProcessor
+class MidizerAudioProcessor final : public juce::AudioProcessor
 {
 public:
-    MidiCapAudioProcessor();
-    ~MidiCapAudioProcessor() override = default;
+    MidizerAudioProcessor();
+    ~MidizerAudioProcessor() override = default;
 
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -53,5 +53,5 @@ private:
     CaptureEngine capture;
     std::atomic<double> hostSampleRate { 44100.0 };
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MidiCapAudioProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MidizerAudioProcessor)
 };
