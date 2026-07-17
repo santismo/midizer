@@ -1,0 +1,13 @@
+# CMake and generated JUCE build products
+/build/
+
+# macOS Finder metadata
+.DS_Store
+
+# Locally built plugin bundles and captures
+*.component
+*.mid
+
+# Local IDE settings
+.idea/
+.vscode/
