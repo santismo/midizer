@@ -3,15 +3,7 @@
 #include "PluginProcessor.h"
 
 #include <juce_gui_extra/juce_gui_extra.h>
-
-class MidizerLookAndFeel final : public juce::LookAndFeel_V4
-{
-public:
-    void drawButtonBackground(juce::Graphics&, juce::Button&, const juce::Colour&,
-                              bool highlighted, bool down) override;
-    void drawButtonText(juce::Graphics&, juce::TextButton&,
-                        bool highlighted, bool down) override;
-};
+#include "../SongizerLogicLookAndFeel.h"
 
 class MidizerDragButton final : public juce::TextButton
 {
@@ -43,7 +35,7 @@ private:
     void beginMidiDrag();
 
     MidizerAudioProcessor& processorRef;
-    MidizerLookAndFeel lookAndFeel;
+    SongizerLogicLookAndFeel lookAndFeel;
     juce::Label titleLabel;
     juce::Label stateLabel;
     juce::Label detailLabel;

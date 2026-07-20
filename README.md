@@ -21,7 +21,7 @@ Midizer re-locks if Logic briefly reports its old playhead position while playba
 
 ## Download and install (macOS)
 
-1. Download **`Midizer-1.1.0-macos.zip`** from the [latest release](https://github.com/santismo/midizer/releases/latest).
+1. Download **`Midizer-2.0.0-macOS.zip`** from the [latest release](https://github.com/santismo/midizer/releases/latest).
 2. Double-click the download to unpack `Midizer.component`.
 3. In Finder, choose **Go > Go to Folder…**, enter `~/Library/Audio/Plug-Ins/Components`, then move `Midizer.component` into that folder. Replace an older Midizer component if Finder asks.
 4. Restart Logic Pro. In **Logic Pro > Settings > Plug-in Manager**, find **Santismo: Midizer** and enable it if it is not already enabled.

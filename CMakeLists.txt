@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(Midizer VERSION 1.1.0 LANGUAGES C CXX OBJC OBJCXX)
+project(Midizer VERSION 2.0.0 LANGUAGES C CXX OBJC OBJCXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,7 +22,7 @@ juce_add_plugin(Midizer
     FORMATS AU
     PRODUCT_NAME "Midizer"
     DESCRIPTION "Transport-aware MIDI capture for Logic Pro"
-    VERSION "1.1.0"
+    VERSION "2.0.0"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT TRUE
@@ -55,12 +55,20 @@ target_link_libraries(Midizer PRIVATE
 
 juce_generate_juce_header(Midizer)
 
+juce_add_console_app(MidizerEditorScreenshot PRODUCT_NAME "Midizer Editor Screenshot")
+juce_generate_juce_header(MidizerEditorScreenshot)
+target_sources(MidizerEditorScreenshot PRIVATE Tests/EditorScreenshot.cpp)
+target_include_directories(MidizerEditorScreenshot PRIVATE Source)
+target_compile_features(MidizerEditorScreenshot PRIVATE cxx_std_20)
+target_compile_definitions(MidizerEditorScreenshot PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+target_link_libraries(MidizerEditorScreenshot PRIVATE Midizer juce::juce_audio_utils
+    PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+
 if(APPLE)
     set(USER_COMPONENT_DIR "$ENV{HOME}/Library/Audio/Plug-Ins/Components")
     add_custom_command(TARGET Midizer_AU POST_BUILD
         COMMAND /usr/bin/codesign --force --deep --sign - "$<TARGET_BUNDLE_DIR:Midizer_AU>"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${USER_COMPONENT_DIR}"
-        COMMAND "${CMAKE_COMMAND}" -E remove_directory "${USER_COMPONENT_DIR}/MidiCap.component"
         COMMAND "${CMAKE_COMMAND}" -E remove_directory "${USER_COMPONENT_DIR}/Midizer.component"
         COMMAND "${CMAKE_COMMAND}" -E copy_directory
                 "$<TARGET_BUNDLE_DIR:Midizer_AU>"

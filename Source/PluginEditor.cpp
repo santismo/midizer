@@ -2,66 +2,22 @@
 
 namespace
 {
-const auto background = juce::Colour(0xff08090b);
-const auto panel = juce::Colour(0xff34363b);
-const auto border = juce::Colour(0xff090a0c);
-const auto white = juce::Colour(0xffd9dce2);
-const auto muted = juce::Colour(0xff789878);
-const auto green = juce::Colour(0xff55ee66);
-const auto red = juce::Colour(0xffff4f55);
-const auto amber = juce::Colour(0xffffc247);
+const auto background = SongizerLogicLookAndFeel::window();
+const auto panel = SongizerLogicLookAndFeel::panel();
+const auto panelRaised = SongizerLogicLookAndFeel::raised();
+const auto border = SongizerLogicLookAndFeel::line();
+const auto white = SongizerLogicLookAndFeel::text();
+const auto muted = SongizerLogicLookAndFeel::muted();
+const auto green = SongizerLogicLookAndFeel::green();
+const auto red = SongizerLogicLookAndFeel::red();
+const auto amber = SongizerLogicLookAndFeel::orange();
 
 void styleLabel(juce::Label& label, float size, juce::Colour colour, int style)
 {
-    label.setFont(juce::FontOptions("Menlo", size, style));
+    label.setFont(juce::FontOptions(size, style == juce::Font::bold ? juce::Font::plain : style));
     label.setColour(juce::Label::textColourId, colour);
     label.setJustificationType(juce::Justification::centredLeft);
 }
-}
-
-void MidizerLookAndFeel::drawButtonBackground(juce::Graphics& g,
-                                              juce::Button& button,
-                                              const juce::Colour&,
-                                              bool highlighted,
-                                              bool down)
-{
-    auto bounds = button.getLocalBounds().reduced(1);
-    auto face = button.getToggleState() ? juce::Colour(0xff6c252b) : juce::Colour(0xff4a4d53);
-    if (highlighted)
-        face = face.brighter(0.08f);
-    if (down)
-        face = face.darker(0.22f);
-
-    g.setColour(juce::Colour(0xff08090a));
-    g.fillRect(bounds.expanded(1));
-    g.setColour(face);
-    g.fillRect(bounds);
-
-    const auto topLeft = down ? juce::Colour(0xff17191d) : juce::Colour(0xff858991);
-    const auto bottomRight = down ? juce::Colour(0xff858991) : juce::Colour(0xff17191d);
-    g.setColour(topLeft);
-    g.drawHorizontalLine(bounds.getY(), static_cast<float>(bounds.getX()), static_cast<float>(bounds.getRight()));
-    g.drawVerticalLine(bounds.getX(), static_cast<float>(bounds.getY()), static_cast<float>(bounds.getBottom()));
-    g.setColour(bottomRight);
-    g.drawHorizontalLine(bounds.getBottom(), static_cast<float>(bounds.getX()), static_cast<float>(bounds.getRight()));
-    g.drawVerticalLine(bounds.getRight(), static_cast<float>(bounds.getY()), static_cast<float>(bounds.getBottom()));
-
-    if (! button.isEnabled())
-    {
-        g.setColour(juce::Colour(0x9908090b));
-        g.fillRect(bounds);
-    }
-}
-
-void MidizerLookAndFeel::drawButtonText(juce::Graphics& g,
-                                        juce::TextButton& button,
-                                        bool,
-                                        bool down)
-{
-    g.setFont(juce::FontOptions("Menlo", 11.0f, juce::Font::bold));
-    g.setColour(button.isEnabled() ? juce::Colour(0xffe0e3e8) : juce::Colour(0xff676a70));
-    g.drawFittedText(button.getButtonText(), button.getLocalBounds().translated(0, down ? 1 : 0),
-                     juce::Justification::centred, 1);
 }
 
 void MidizerDragButton::mouseDown(const juce::MouseEvent& event)
@@ -101,11 +57,11 @@ MidizerAudioProcessorEditor::MidizerAudioProcessorEditor(MidizerAudioProcessor& 
     setLookAndFeel(&lookAndFeel);
 
     addAndMakeVisible(titleLabel);
-    titleLabel.setText("MIDIZER 1.1.0", juce::dontSendNotification);
-    styleLabel(titleLabel, 11.0f, white, juce::Font::bold);
+    titleLabel.setText("Midizer", juce::dontSendNotification);
+    styleLabel(titleLabel, 13.0f, white, juce::Font::plain);
 
     addAndMakeVisible(stateLabel);
-    styleLabel(stateLabel, 14.0f, green, juce::Font::bold);
+    styleLabel(stateLabel, 14.0f, green, juce::Font::plain);
     stateLabel.setJustificationType(juce::Justification::centredLeft);
 
     addAndMakeVisible(detailLabel);
@@ -118,6 +74,9 @@ MidizerAudioProcessorEditor::MidizerAudioProcessorEditor(MidizerAudioProcessor& 
     addAndMakeVisible(armButton);
     addAndMakeVisible(clearButton);
     addAndMakeVisible(dragButton);
+    armButton.setColour(juce::TextButton::buttonColourId, panelRaised);
+    clearButton.setColour(juce::TextButton::buttonColourId, panelRaised);
+    dragButton.setColour(juce::TextButton::buttonColourId, panelRaised);
     armButton.setTooltip("Arm Midizer. Capture starts at the next Logic transport start and stops when playback stops.");
     clearButton.setTooltip("Clear the completed take.");
     dragButton.setTooltip("Drag the captured Standard MIDI File into Logic. Leading silence starts at the capture's containing bar.");
@@ -152,42 +111,17 @@ MidizerAudioProcessorEditor::~MidizerAudioProcessorEditor()
 void MidizerAudioProcessorEditor::paint(juce::Graphics& g)
 {
     g.fillAll(background);
-    const auto shell = getLocalBounds().reduced(5);
+    const auto shell = getLocalBounds().reduced(8);
     g.setColour(panel);
-    g.fillRect(shell);
-    g.setColour(juce::Colour(0xff858991));
-    g.drawHorizontalLine(shell.getY(), static_cast<float>(shell.getX()), static_cast<float>(shell.getRight()));
-    g.drawVerticalLine(shell.getX(), static_cast<float>(shell.getY()), static_cast<float>(shell.getBottom()));
-    g.setColour(juce::Colour(0xff111216));
-    g.drawHorizontalLine(shell.getBottom(), static_cast<float>(shell.getX()), static_cast<float>(shell.getRight()));
-    g.drawVerticalLine(shell.getRight(), static_cast<float>(shell.getY()), static_cast<float>(shell.getBottom()));
-
-    const auto titleBar = juce::Rectangle<int>(9, 9, getWidth() - 18, 21);
-    juce::ColourGradient titleGradient(juce::Colour(0xff315a9e), static_cast<float>(titleBar.getX()), 0.0f,
-                                       juce::Colour(0xff14284f), static_cast<float>(titleBar.getRight()), 0.0f, false);
-    g.setGradientFill(titleGradient);
-    g.fillRect(titleBar);
-    g.setColour(juce::Colour(0xff7191c3));
-    g.drawRect(titleBar);
+    g.fillRoundedRectangle(shell.toFloat(), 5.0f);
+    g.setColour(border);
+    g.drawRoundedRectangle(shell.toFloat(), 5.0f, 1.0f);
 
     const auto display = juce::Rectangle<int>(14, 38, getWidth() - 28, 59);
-    g.setColour(juce::Colour(0xff090b09));
-    g.fillRect(display.expanded(2));
-    g.setColour(juce::Colour(0xff061407));
-    g.fillRect(display);
-    g.setColour(juce::Colour(0xff4c514d));
-    g.drawHorizontalLine(display.getBottom(), static_cast<float>(display.getX()), static_cast<float>(display.getRight()));
-    g.drawVerticalLine(display.getRight(), static_cast<float>(display.getY()), static_cast<float>(display.getBottom()));
-    g.setColour(juce::Colour(0x1655ee66));
-    for (int y = display.getY() + 3; y < display.getBottom(); y += 4)
-        g.drawHorizontalLine(y, static_cast<float>(display.getX() + 2), static_cast<float>(display.getRight() - 2));
-
-    g.setColour(juce::Colour(0xff15171b));
-    g.fillEllipse(10.0f, 10.0f, 5.0f, 5.0f);
-    g.fillEllipse(static_cast<float>(getWidth() - 15), 10.0f, 5.0f, 5.0f);
-    g.setColour(juce::Colour(0xff858991));
-    g.drawEllipse(10.0f, 10.0f, 5.0f, 5.0f, 0.7f);
-    g.drawEllipse(static_cast<float>(getWidth() - 15), 10.0f, 5.0f, 5.0f, 0.7f);
+    g.setColour(panelRaised);
+    g.fillRoundedRectangle(display.toFloat(), 4.0f);
+    g.setColour(border.withAlpha(0.72f));
+    g.drawRoundedRectangle(display.toFloat(), 4.0f, 1.0f);
 
     const auto state = processorRef.getCaptureState();
     if (state == CaptureState::recording)
@@ -239,6 +173,12 @@ void MidizerAudioProcessorEditor::refreshControls()
     armButton.setButtonText(state == CaptureState::armed || state == CaptureState::recording ? "STOP" : "ARM");
     armButton.setToggleState(state == CaptureState::armed || state == CaptureState::recording,
                              juce::dontSendNotification);
+    armButton.setColour(juce::TextButton::buttonColourId,
+                        state == CaptureState::recording ? red : (state == CaptureState::armed ? amber : panelRaised));
+    clearButton.setColour(juce::TextButton::buttonColourId,
+                          state == CaptureState::ready ? amber.darker(0.38f) : panelRaised);
+    dragButton.setColour(juce::TextButton::buttonColourId,
+                         state == CaptureState::ready ? green.darker(0.38f) : panelRaised);
     clearButton.setEnabled(state == CaptureState::idle || state == CaptureState::ready);
     dragButton.setEnabled(state == CaptureState::ready);
 
